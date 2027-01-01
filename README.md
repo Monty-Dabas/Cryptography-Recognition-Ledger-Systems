@@ -120,6 +120,35 @@ Verify the stored demonstration ledger using the commands documented in:
 - [`CRYPTO_NATIVE_LEDGER_PRO_EVIDENCE/README_EVIDENCE.md`](CRYPTO_NATIVE_LEDGER_PRO_EVIDENCE/README_EVIDENCE.md)
 - [`README_CURVATURE_SAFE_CRYPTO.md`](README_CURVATURE_SAFE_CRYPTO.md)
 
+## Read a verified residue history through the shared engine
+
+The existing `verify` command accepts a trusted canonical
+[RKF checkout at 836b3e3](https://github.com/Monty-Dabas/Recognition-Kernel-Framework/tree/836b3e3b48605492ac3c52ea80b1e18ba8af4a9b):
+
+```sh
+python3.12 -B -m crypto_native_ledger_pro.cli verify \
+  --ledger /path/to/ledger.jsonl --rkf-checkout /path/to/rkf --residue-window 32
+```
+
+Provide the existing ledger verification secret through `CNL_SECRET` as usual.
+The original hash/HMAC chain verifier checks **every record** before any typed
+recognition report is returned. The optional engine view uses that same in-memory
+verified snapshot, with its head chain hash as record identity. It retains the
+first residue count and adjacent signed changes in the selected final 1–32
+records, and reconstructs the residue counts, latest value and net change by
+exact typed transfer. The published demonstration ledger gives 124, 125, 134
+residue bits: anchor 124, changes +1 and +9, net +10. Empty verified files
+yield no residue values. No payloads or keys are returned.
+
+This representation is a read-only projection of existing verified residue
+metrics, not a new cryptographic primitive or authority. It does not detect
+payload differences that the residue metric itself cannot distinguish, replace
+the original full chain verification, compress the signed ledger, establish
+trusted time or external truth, or prove a security or runtime advantage.
+The default verify/append/certificate commands and archived evidence are
+unchanged. Tests use a public demo and locally created signed records including
+a tamper refusal. Imported RKF sources are checked against the pinned manifest.
+
 ## Post-quantum position
 
 The present public implementation is **post-quantum-ready**, not a complete post-quantum signature implementation.
