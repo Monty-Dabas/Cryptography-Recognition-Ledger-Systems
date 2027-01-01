@@ -15,13 +15,27 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install test dependency
-        run: python -m pip install --upgrade pip pytest
+        run: python -m pip install --upgrade pip pytest numpy==2.3.5
 
       - name: Run unit tests
         run: python -m pytest -q
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Monty-Dabas/Recognition-Kernel-Framework
+          ref: 836b3e3b48605492ac3c52ea80b1e18ba8af4a9b
+          path: pinned-rkf
+          persist-credentials: false
+
+      - name: Test shared recognition history
+        env:
+          CRYPTO_RKF_ROOT: ${{ github.workspace }}/pinned-rkf
+        run: |
+          python -B -m unittest discover -s tests -p test_rkf_recognition_history.py
+          python -OB -m unittest discover -s tests -p test_rkf_recognition_history.py
 
       - name: Verify evidence ledger
         run: |

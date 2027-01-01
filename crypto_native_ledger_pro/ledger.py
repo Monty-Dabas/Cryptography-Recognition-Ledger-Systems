@@ -309,7 +309,9 @@ class CryptoNativeLedger:
         return True, "ok"
 
     def verify_chain(self) -> Dict[str, Any]:
-        records = self.read_records()
+        return self._verify_records(self.read_records())
+
+    def _verify_records(self, records: List[LedgerRecord]) -> Dict[str, Any]:
         previous = GENESIS_HASH
         expected_sequence = 1
         actionable = 0
@@ -337,6 +339,50 @@ class CryptoNativeLedger:
             "head_chain_hash": previous,
             "version": VERSION,
         }
+
+    def recognition_history(self, rkf_checkout: str | Path, window: int = 32) -> Dict[str, Any]:
+        """Read-only residue history, derived only from the same verified snapshot."""
+        if type(window) is not int or not 1 <= window <= 32:
+            raise ValueError("residue window must be 1..32")
+        records = self.read_records()
+        verification = self._verify_records(records)
+        from .rkf_representation import load_representation
+        revision, rep = load_representation(rkf_checkout)
+        selected = records[-window:]
+        report = {"engine_revision": revision, "window_requested": window,
+                  "unit": "residue_bits", "sequence_window": [],
+                  "initial_residue_bits": None, "adjacent_changes_bits": [],
+                  "residue_bits_by_sequence": [], "latest_residue_bits": None,
+                  "net_change_bits": None}
+        if selected:
+            axes = tuple(rep.Axis(str(r.sequence), "residue_bits") for r in selected)
+            carrier = rep.Schema("verified-ledger-residue", axes)
+            absolute = rep.relational(carrier)
+            retained = rep.temporal(carrier, anchored=True)
+            values = tuple(r.recognition["residue_bits"] for r in selected)
+            # The window is bound to the verified snapshot head (no reread).
+            encoded = rep.encode(retained, verification["head_chain_hash"], values)
+            recovered = rep.transfer(retained, absolute).apply(encoded)
+            n = len(selected)
+            terminal = rep.make_view(carrier, "latest", (axes[-1],),
+                                     (tuple(int(i == n-1) for i in range(n)),))
+            change = rep.make_view(carrier, "net-change",
+                                   (rep.Axis("net-change", "residue_bits"),),
+                                   (tuple(int(i == n-1)-int(i == 0) for i in range(n)),))
+            coordinates = encoded.value.fractions()
+            history = recovered.value.fractions()
+            latest = rep.transfer(retained, terminal).apply(encoded).value.fractions()[0]
+            net = rep.transfer(retained, change).apply(encoded).value.fractions()[0]
+            expected = (values[0], *(b-a for a,b in zip(values,values[1:])))
+            if (coordinates != expected or history != values or latest != values[-1]
+                    or net != values[-1]-values[0]):
+                raise VerificationError("RKF residue representation mismatch")
+            report.update(sequence_window=[r.sequence for r in selected],
+                          initial_residue_bits=int(coordinates[0]),
+                          adjacent_changes_bits=list(map(int,coordinates[1:])),
+                          residue_bits_by_sequence=list(map(int,history)),
+                          latest_residue_bits=int(latest), net_change_bits=int(net))
+        return {"verification": verification, "recognition_history": report}
 
     def export_certificate(self) -> Dict[str, Any]:
         verification = self.verify_chain()
@@ -390,6 +436,8 @@ def cli(argv: Optional[Iterable[str]] = None) -> int:
     p_verify.add_argument("--ledger", required=True)
     p_verify.add_argument("--secret")
     p_verify.add_argument("--signer", default="default")
+    p_verify.add_argument("--rkf-checkout", help="trusted pinned recognition kernel checkout")
+    p_verify.add_argument("--residue-window", type=int, help="report last 1..32 verified residue readings")
 
     p_cert = sub.add_parser("certificate", help="export verification certificate JSON")
     p_cert.add_argument("--ledger", required=True)
@@ -402,6 +450,12 @@ def cli(argv: Optional[Iterable[str]] = None) -> int:
         print(new_secret())
         return 0
 
+    if args.cmd == "verify":
+        if args.residue_window is not None and not args.rkf_checkout:
+            parser.error("--residue-window requires --rkf-checkout")
+        if args.rkf_checkout and (not Path(args.ledger).is_file() or
+                (args.residue_window is not None and not 1 <= args.residue_window <= 32)):
+            parser.error("history requires an existing ledger and a window of 1..32")
     secret = load_secret(args.secret)
     ledger = CryptoNativeLedger(args.ledger, secret=secret, signer=getattr(args, "signer", "default"))
 
@@ -417,7 +471,10 @@ def cli(argv: Optional[Iterable[str]] = None) -> int:
         return 0
 
     if args.cmd == "verify":
-        print(json.dumps(ledger.verify_chain(), indent=2, sort_keys=True))
+        result = (ledger.recognition_history(args.rkf_checkout,
+                                             32 if args.residue_window is None else args.residue_window)
+                  if args.rkf_checkout else ledger.verify_chain())
+        print(json.dumps(result, indent=2, sort_keys=True))
         return 0
 
     if args.cmd == "certificate":
