@@ -169,6 +169,8 @@ a tamper refusal. Imported RKF sources are checked against the pinned manifest.
 
 ## Post-quantum position
 
+**Native observer-intervention research (NOI-1/2):** [written proof and local replay](NATIVE_OBSERVER_INTERVENTION.md) · [red-team Round 3](https://github.com/Monty-Dabas/Red-team-Challenge/blob/b0abd9860c498ee8d3857b04f84b7d475a822d7a/curvature_crypto/README_OBSERVER.md). Building on SETU v2 EMK-1, relative prefix seam memory detects all changes to the declared finite operator history under an independently trusted reference and faithful observation, even when the endpoint returns to its expected value. Common invertible reference changes preserve the comparison verdict. This exact algebraic detection property is independent of adversary computing power; it is distinct from a standalone post-quantum encryption or signature hardness proof. No assertion of universal physical observer backaction, disruption to existing cryptography or financial advantage follows. Local synthetic checks passed; independent review and CI remain pending.
+
 The present public implementation is **post-quantum-ready**, not a complete post-quantum signature implementation.
 
 The architecture is designed for algorithm agility and may bind records or certificates to conventional, hybrid, or post-quantum signature systems. The current demonstrative stack includes standard hashing and HMAC-based signing. A production post-quantum deployment requires an independently reviewed post-quantum signature or key-establishment implementation, secure key lifecycle management, and migration policy.
