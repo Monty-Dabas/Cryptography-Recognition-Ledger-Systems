@@ -2,6 +2,8 @@
 
 ## Public assurance — cryptographic continuity
 
+**Mathematically proved under the declared model:** CRNI-1 gives exact equality of adversarial success probabilities for an unchanged security experiment, and LNI-1 gives the exact ledger projection identity for a non-operative reference shift. Thus recorded balances and ownership are unchanged by that reference-only operation. [Written proofs and assumptions](https://github.com/Monty-Dabas/Publications/blob/main/README.md#public-assurance--a-shared-foundation-not-a-disruption). Neither result certifies experimental cryptographic software or predicts subsequent investor actions.
+
 **Existing cryptography remains as safe as before under a purely descriptive change of mathematical reference.** CRNI-1 proves that if the cryptographic security experiment (implementation, encoded inputs, keys, randomness, adversary capabilities, observations and rules) is unchanged, the adversary's success probability is exactly unchanged. Publishing the framework does not move funds, invalidate signatures, or alter wallets or consensus.
 
 [Written proof — Publications](https://github.com/Monty-Dabas/Publications/blob/main/README.md#2-cryptography-and-digital-assets--non-interference-by-design) · [Executable SDK rc2 candidate and negative controls (PR #77)](https://github.com/Monty-Dabas/Recognition-Kernel-Framework/pull/77). This is preservation of existing security bounds, not universal safety certification. The experimental software and any new operational integrations remain subject to the [Security Policy](SECURITY.md).
