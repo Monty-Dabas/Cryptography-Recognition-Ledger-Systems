@@ -1,5 +1,11 @@
 # Cryptography Recognition and Ledger Systems
 
+## Public assurance — cryptographic continuity
+
+**Existing cryptography remains as safe as before under a purely descriptive change of mathematical reference.** CRNI-1 proves that if the cryptographic security experiment (implementation, encoded inputs, keys, randomness, adversary capabilities, observations and rules) is unchanged, the adversary's success probability is exactly unchanged. Publishing the framework does not move funds, invalidate signatures, or alter wallets or consensus.
+
+[Written proof — Publications](https://github.com/Monty-Dabas/Publications/blob/main/README.md#2-cryptography-and-digital-assets--non-interference-by-design) · [Executable SDK rc2 candidate and negative controls (PR #77)](https://github.com/Monty-Dabas/Recognition-Kernel-Framework/pull/77). This is preservation of existing security bounds, not universal safety certification. The experimental software and any new operational integrations remain subject to the [Security Policy](SECURITY.md).
+
 <!-- shared-recognition-entry:start -->
 > **One framework, many representations — Cryptographic recognition — scoped cryptographic and ledger verification routes.** This repository is a specialized route within the [Recognition Kernel Framework](https://github.com/Monty-Dabas/Recognition-Kernel-Framework), not a separate foundational theory.
 >
